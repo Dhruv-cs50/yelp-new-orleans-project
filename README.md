@@ -34,7 +34,19 @@ This project uses the full Yelp Open Dataset to rank New Orleans restaurants tag
 ### Selected categories and geography
 
 * **Categories:** `breakfast & brunch`, `coffee & tea`, `bakeries`, `cafes`. They describe one kind of trip (a morning meal or coffee stop) and co-occur heavily on the same businesses (report §3).
-* **Geography:** Neighborhood Statistical Areas (NSAs). They are the city's own named neighborhoods, so results read naturally ("Marigny", "Uptown"), they nest within the city with no unmatched points, and they are coarse enough to hold several restaurants each. ZCTAs were too coarse, block groups too sparse, and wards too uneven in size (report §4).
+* **Geography:** Neighborhood Statistical Areas (NSAs), the city's 72 named neighborhoods. Five systems were compared (report §4):
+
+| Geographic system | Number of areas | Median size (sq mi) | Smallest | Largest | How areas are named |
+|---|---:|---:|---:|---:|---|
+| ZIP Code Tabulation Area | 20 | 5.28 | 0.43 | 133.0 | ZIP numbers |
+| Census tract | 184 | 0.30 | 0.05 | 124.8 | Numeric codes |
+| Census block group | 440 | 0.11 | 0.02 | 124.8 | Numeric codes |
+| **Neighborhood Statistical Area** | **72** | **0.89** | 0.06 | 66.6 | **Neighborhood names** |
+| Ward | 17 | 2.30 | 0.64 | 147.8 | Ward numbers 1-17 |
+
+  NSAs are named places a visitor recognizes, and they sit at a middle scale: fine enough to separate the French Quarter from the Marigny, coarse enough to hold several restaurants each. ZCTAs and wards are too coarse, and tracts and block groups split neighborhoods into pieces with only a few restaurants each.
+
+![Five geographic systems](figures/00_geographic_systems_boundaries.png)
 
 ## Repository layout
 
@@ -48,6 +60,7 @@ yelp-new-orleans-project/
 │   ├── import.R                     large-file JSON import (chunked)
 │   ├── clean.R                      restaurant definition, categories, joins
 │   ├── boundaries.R                 builds the five boundary layers
+│   ├── geography_preview.R          Step 6 boundary comparison table + maps
 │   └── analysis.R                   analysis code extracted from the .qmd
 ├── data/
 │   ├── raw/                         Yelp JSON (NOT committed)

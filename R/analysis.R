@@ -134,6 +134,33 @@ kable(slice_head(overlap_tbl, n = 10),
 
 
 ## -----------------------------------------------------------------------------
+#| label: geo-boundaries
+#| code-summary: "Boundary-only comparison (R/geography_preview.R)"
+#| file: R/geography_preview.R
+#| output: false
+
+
+## -----------------------------------------------------------------------------
+#| label: tbl-geo-boundaries
+kable(boundary_table, caption = "The five candidate geographic systems, boundaries only (sizes are the part inside city limits; slivers under 0.01 sq mi dropped)")
+
+
+## -----------------------------------------------------------------------------
+#| label: fig-geo-boundaries
+#| fig-cap: "The five candidate systems over the same part of the city."
+#| fig-height: 8.5
+#| fig-width: 12
+p
+
+
+## -----------------------------------------------------------------------------
+#| label: fig-nsa-reference
+#| fig-cap: "The chosen system: 72 Neighborhood Statistical Areas, labeled."
+#| fig-height: 8
+p_nsa
+
+
+## -----------------------------------------------------------------------------
 #| label: geo-compare
 sel_points <- selected |> select(business_id, business_name, stars, review_count)
 

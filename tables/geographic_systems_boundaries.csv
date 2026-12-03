@@ -1,0 +1,6 @@
+Geographic system,Number of areas,Median size (sq mi),Smallest (sq mi),Largest (sq mi),Area outside city limits (sq mi),How areas are named
+ZIP Code Tabulation Area,20,5.28,0.43,133.04,0.2,ZIP numbers (e.g. 70116)
+Census tract,184,0.3,0.05,124.8,0,Numeric codes (e.g. Tract 33.01)
+Census block group,440,0.11,0.02,124.8,0,Numeric codes
+Neighborhood Statistical Area,72,0.89,0.06,66.61,1.6,"Neighborhood names (e.g. Marigny, Bywater)"
+Ward,17,2.3,0.64,147.75,1.6,Ward numbers 1-17

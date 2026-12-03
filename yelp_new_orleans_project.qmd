@@ -200,9 +200,40 @@ CATEGORY_ARGUMENT_PLACEHOLDER
 
 **Inclusion rule:** a restaurant is included if it carries **at least one** of the four selected tags. This yields **`r fmt(nrow(selected))` restaurants** with **`r fmt(nrow(cat_reviews))` reviews**; `r pct(mean(selected$n_selected_tags >= 2))` of them carry two or more of the tags, which is itself evidence that the categories describe one kind of place.
 
-## 4. Comparing geographic systems
+## 4. Choosing and defending a geographic area (Step 6)
 
-Every selected restaurant was converted to an `sf` point and spatially joined (`st_within`) to five candidate geographies.
+Five geographic systems were tested. The first comparison uses only the boundary files, so it shows what each system *is* before any restaurant data is added: how many areas it has, how big they are, and whether an ordinary reader would recognize the names.
+
+```{r}
+#| label: geo-boundaries
+#| code-summary: "Boundary-only comparison (R/geography_preview.R)"
+#| file: R/geography_preview.R
+#| output: false
+```
+
+```{r}
+#| label: tbl-geo-boundaries
+kable(boundary_table, caption = "The five candidate geographic systems, boundaries only (sizes are the part inside city limits; slivers under 0.01 sq mi dropped)")
+```
+
+```{r}
+#| label: fig-geo-boundaries
+#| fig-cap: "The five candidate systems over the same part of the city."
+#| fig-height: 8.5
+#| fig-width: 12
+p
+```
+
+```{r}
+#| label: fig-nsa-reference
+#| fig-cap: "The chosen system: 72 Neighborhood Statistical Areas, labeled."
+#| fig-height: 8
+p_nsa
+```
+
+### Restaurants per area under each system
+
+Every selected restaurant was then converted to an `sf` point and spatially joined (`st_within`) to all five systems.
 
 ```{r}
 #| label: geo-compare
@@ -264,7 +295,22 @@ save_plot(p_geo, "03_geographic_systems", height = 9)
 p_geo
 ```
 
-GEOGRAPHY_CHOICE_PLACEHOLDER
+### Decision: Neighborhood Statistical Areas
+
+The main analysis uses the city's **72 Neighborhood Statistical Areas (NSAs)**. Each system was judged on the criteria in the assignment:
+
+| Criterion | ZCTA | Tract | Block group | **NSA** | Ward |
+|---|---|---|---|---|---|
+| Matches the question ("which part of town should a visitor go to?") | Partly: postal areas, not places people name | No | No | **Yes: named neighborhoods** | Partly: historical/civic units |
+| Understandable to a general audience | ZIP numbers only | Codes only | Codes only | **Names like Marigny, Bywater, Uptown** | Numbers 1-17 |
+| Size (median, inside city) | 5.3 sq mi: too coarse; the French Quarter, Marigny and Treme blur together | 0.3 sq mi | 0.11 sq mi: far too small | **0.9 sq mi** | 2.3 sq mi, very uneven (0.6 to 148) |
+| Enough restaurants per area | Yes | Many areas with 0-2 | Mostly 0-1 | **See table above** | Yes, but a few wards hold most restaurants |
+| Unmatched points | See table above | See table above | See table above | **See table above** | See table above |
+| Documented definitions | Census | Census | Census | **City of New Orleans / GNOCDC** | City code, Ch. 58 |
+
+NSAs sit at a useful middle scale. They are small enough to separate the French Quarter from the Marigny, or the Lower Garden District from the CBD, which matters for a visitor deciding where to walk for breakfast. They are also large enough that the busy neighborhoods hold several restaurants each. Tracts and block groups split the same neighborhoods into many pieces with only a few restaurants each, so averages there are unstable. ZCTAs and wards are too coarse: a single ZIP or ward mixes very different areas, and the largest ward (Ward 9) covers most of New Orleans East.
+
+**What the choice hides:** NSAs are planning units, so a restaurant on a border street is assigned to only one side even though visitors treat the street as shared. A few NSAs in New Orleans East (Lake Catherine, Viavant - Venetian Isles, Village de l'Est) are large and have few restaurants, so they are excluded from area rankings by the minimum of five restaurants per area. ZCTAs are kept as a robustness check in the comparison table rather than discarded.
 
 ## 5. Ratings with all reviewers versus selected reviewers
 
