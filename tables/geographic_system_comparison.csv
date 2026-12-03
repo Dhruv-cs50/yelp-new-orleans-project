@@ -1,0 +1,6 @@
+Geographic system,Number of areas,Restaurants assigned,Unmatched,Areas with 0,Median per area,Largest area count,Areas with ≥ 5,Restaurants in areas with ≥ 5
+ZIP Code Tabulation Area,20,566,0,2,13,150,15,98.9%
+Census tract,184,566,0,81,1,118,28,74.6%
+Census block group,440,566,0,283,0,39,30,63.4%
+Neighborhood Statistical Area,72,566,0,17,3,120,27,89.3%
+Ward,17,566,0,0,22,109,17,100.0%

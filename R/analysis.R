@@ -134,10 +134,18 @@ kable(slice_head(overlap_tbl, n = 10),
 
 
 ## -----------------------------------------------------------------------------
-#| label: geo-boundaries
-#| code-summary: "Boundary-only comparison (R/geography_preview.R)"
-#| file: R/geography_preview.R
+#| label: geo-boundaries-run
+#| code-summary: "Run the boundary-only comparison"
 #| output: false
+source("R/geography_preview.R")
+
+
+## -----------------------------------------------------------------------------
+#| label: geo-boundaries-code
+#| eval: false
+#| code-summary: "Code: R/geography_preview.R"
+#| file: R/geography_preview.R
+## NA
 
 
 ## -----------------------------------------------------------------------------
@@ -196,7 +204,8 @@ kable(geo_compare, caption = "How each geographic system divides the selected re
 ## -----------------------------------------------------------------------------
 #| label: fig-geo-systems
 #| fig-cap: "Selected restaurants per area under four geographic systems. Grey areas have none."
-#| fig-height: 9
+#| fig-height: 8
+#| fig-width: 10
 count_map <- function(system) {
   areas <- geo_systems[[system]]
   counts <- assign_area(sel_points, areas) |> st_drop_geometry() |> count(area_id)
@@ -216,7 +225,7 @@ p_geo <- ggplot(maps_df) +
        subtitle = "Zoomed to the urban core; most of eastern New Orleans has few restaurants",
        fill = "Restaurants") +
   theme_report()
-save_plot(p_geo, "03_geographic_systems", height = 9)
+save_plot(p_geo, "03_geographic_systems", width = 10, height = 8)
 p_geo
 
 
@@ -339,13 +348,16 @@ spearman <- cor(ranked$avg_stars_all, ranked$avg_norm, method = "spearman")
 
 ## -----------------------------------------------------------------------------
 #| label: fig-raw-vs-adjusted
-#| fig-cap: "Each point is a restaurant with at least five reviews from eligible reviewers. Labeled points are the largest rank changes."
-movers <- ranked |> slice_max(abs(rank_change), n = 8, with_ties = FALSE)
+#| fig-cap: "Each point is a restaurant with at least five reviews from eligible reviewers. Red points are the largest rank changes among restaurants with at least 50 reviews."
+# Movers are chosen among restaurants with at least 50 reviews (the pool that
+# can enter the final ranking); below that, rank swings are mostly noise.
+movers <- ranked |> filter(reviews_all >= 50) |>
+  slice_max(abs(rank_change), n = 8, with_ties = FALSE)
 
 p_scatter <- ggplot(ranked, aes(avg_stars_all, avg_norm)) +
   geom_hline(yintercept = 0, color = "grey60") +
   geom_point(aes(size = reviews_all), alpha = 0.45, color = "#3A6EA5") +
-  geom_point(data = movers, aes(size = reviews_all), shape = 21, fill = "#C8553D", color = "black") +
+  geom_point(data = movers, size = 3, shape = 21, fill = "#C8553D", color = "black") +
   geom_text_repel(data = movers, aes(label = business_name), size = 3, max.overlaps = 20,
                   min.segment.length = 0) +
   geom_smooth(method = "lm", se = FALSE, color = "grey30", linewidth = 0.5) +

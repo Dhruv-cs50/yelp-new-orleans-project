@@ -2,23 +2,38 @@
 
 **Research question:** Where can a visitor find the best breakfast, coffee, and bakery spots in New Orleans, and which neighborhood is the best place to look for them?
 
-> **Status:** code, boundaries, and report template are complete and tested on synthetic data. Run `./run_all.sh` on the full Yelp files, then fill in the summary, findings, and the `*_PLACEHOLDER` notes in the report.
-
-**[View the complete rendered report](docs/yelp_new_orleans_project.html)** · GitHub Pages: `https://<your-username>.github.io/yelp-new-orleans-project/`
+**[View the complete rendered report](https://dhruv-cs50.github.io/yelp-new-orleans-project/)** (GitHub Pages) · [HTML file in the repo](docs/yelp_new_orleans_project.html)
 
 ## Executive summary
 
-<!-- FILL IN after the full-data run: 2-3 sentences with the headline result -->
-This project uses the full Yelp Open Dataset to rank New Orleans restaurants tagged *Breakfast & Brunch*, *Coffee & Tea*, *Bakeries*, or *Cafes*. Rankings combine ordinary Yelp star averages, review volume, and a reviewer-adjusted score that removes each reviewer's personal generosity, and neighborhoods are compared using the city's 72 Neighborhood Statistical Areas.
+Using the full Yelp Open Dataset (6.99 million reviews, filtered to 2,208 restaurants inside New Orleans city limits), this project ranks 566 restaurants tagged Breakfast & Brunch, Coffee & Tea, Cafes, or Bakeries. Rankings combine Yelp star averages, review volume, and a reviewer-adjusted score that removes each reviewer's personal generosity. **The Lower Garden District is the best neighborhood to look for a great breakfast or coffee**, and Angelo Brocato, Piccola Gelateria, and Bearcat Cafe are the top three spots.
 
 ## Main findings
 
-<!-- FILL IN from report sections 6-7 -->
-1. ...
-2. ...
-3. ...
+1. **Best neighborhood: Lower Garden District.** 10 of its 28 spots are "standouts" (36%, the highest share among neighborhoods with 20+ restaurants), and it is above average on both raw and reviewer-adjusted ratings. Bywater is the runner-up.
+2. **More restaurants does not mean better restaurants.** The CBD (120 spots) and French Quarter (89) have the most options but only 10% and 8% standouts, and below-average typical ratings.
+3. **Reviewer adjustment reshuffles restaurants more than neighborhoods.** Adjusted and raw rankings correlate at 0.84. Some high raw averages come from generous reviewers (Touro drops from 2nd to 15th among neighborhoods), but the leading neighborhoods stay on top.
 
 ![Top 10 map](figures/06_top10_map.png)
+
+### Top 10 breakfast, coffee, and bakery spots
+
+| Rank | Restaurant | Neighborhood | Avg stars | Reviews | Adjusted score |
+|---:|---|---|---:|---:|---:|
+| 1 | Angelo Brocato | Mid-City | 4.67 | 650 | +0.61 |
+| 2 | Piccola Gelateria | West Riverside | 4.73 | 239 | +0.51 |
+| 3 | Bearcat Cafe | Freret | 4.61 | 913 | +0.37 |
+| 4 | Welty's Deli and Catering | Central Business District | 4.67 | 366 | +0.43 |
+| 5 | Paladar 511 | Marigny | 4.52 | 522 | +0.45 |
+| 6 | Parkway Bakery & Tavern | Bayou St. John | 4.47 | 2,223 | +0.34 |
+| 7 | Breads on Oak Cafe & Bakery | Leonidas | 4.61 | 401 | +0.31 |
+| 8 | Two Chicks Café - CBD | Central Business District | 4.59 | 330 | +0.42 |
+| 9 | Surrey's Café & Juice Bar | Lower Garden District | 4.46 | 2,120 | +0.28 |
+| 10 | Cafe Porche and snowbar | Central City | 4.83 | 176 | +0.62 |
+
+The adjusted score is how many stars above their own usual rating experienced reviewers gave the restaurant.
+
+![Neighborhood comparison](figures/07_neighborhood_comparison.png)
 
 ## Data and approach
 
@@ -33,7 +48,7 @@ This project uses the full Yelp Open Dataset to rank New Orleans restaurants tag
 
 ### Selected categories and geography
 
-* **Categories:** `breakfast & brunch`, `coffee & tea`, `bakeries`, `cafes`. They describe one kind of trip (a morning meal or coffee stop) and co-occur heavily on the same businesses (report §3).
+* **Categories:** `breakfast & brunch` (361 restaurants), `coffee & tea` (207), `cafes` (169), `bakeries` (79). They describe one kind of trip, a morning meal or coffee stop, and are the most frequent pairings among morning-food tags: Breakfast & Brunch with Coffee & Tea on 85 restaurants, Cafes with Coffee & Tea on 75. 35% of the 566 selected restaurants carry two or more of the tags (report §3).
 * **Geography:** Neighborhood Statistical Areas (NSAs), the city's 72 named neighborhoods. Five systems were compared (report §4):
 
 | Geographic system | Number of areas | Median size (sq mi) | Smallest | Largest | How areas are named |
@@ -44,7 +59,17 @@ This project uses the full Yelp Open Dataset to rank New Orleans restaurants tag
 | **Neighborhood Statistical Area** | **72** | **0.89** | 0.06 | 66.6 | **Neighborhood names** |
 | Ward | 17 | 2.30 | 0.64 | 147.8 | Ward numbers 1-17 |
 
-  NSAs are named places a visitor recognizes, and they sit at a middle scale: fine enough to separate the French Quarter from the Marigny, coarse enough to hold several restaurants each. ZCTAs and wards are too coarse, and tracts and block groups split neighborhoods into pieces with only a few restaurants each.
+  With the 566 selected restaurants joined to each system (none unmatched in any system):
+
+| Geographic system | Areas | Areas with 0 restaurants | Median per area | Largest area | Areas with ≥ 5 |
+|---|---:|---:|---:|---:|---:|
+| ZIP Code Tabulation Area | 20 | 2 | 13 | 150 | 15 |
+| Census tract | 184 | 81 | 1 | 118 | 28 |
+| Census block group | 440 | 283 | 0 | 39 | 30 |
+| **Neighborhood Statistical Area** | **72** | **17** | **3** | **120** | **27** |
+| Ward | 17 | 0 | 22 | 109 | 17 |
+
+  NSAs are named places a visitor recognizes, and they sit at a middle scale: fine enough to separate the French Quarter from the Marigny, while 27 neighborhoods (holding 89% of the restaurants) have five or more spots to compare. ZCTAs and wards are too coarse, and tracts and block groups leave most areas with zero or one restaurant.
 
 ![Five geographic systems](figures/00_geographic_systems_boundaries.png)
 

@@ -57,7 +57,9 @@ geo_systems <- list(
 ## Executive summary
 
 ::: {.callout-note}
-EXECUTIVE_SUMMARY_PLACEHOLDER
+**Answer:** the **Lower Garden District** is the best neighborhood to look for breakfast, coffee, and bakery spots in New Orleans. Its 28 restaurants include 10 "standouts" (36%, the highest share among large neighborhoods), and it beats the city average on both ordinary Yelp stars and the reviewer-adjusted score. The **Central Business District** has the most options (120) and the most standouts (12), but its typical spot is below average. The **French Quarter**, despite 89 restaurants, has only 7 standouts (8%).
+
+The top three individual spots are **Angelo Brocato** (Mid-City), **Piccola Gelateria** (West Riverside), and **Bearcat Cafe** (Freret). The top 10 are spread across 9 different neighborhoods, so a great breakfast is rarely more than a short ride away. Adjusting for reviewer habits changes individual rankings (Spearman correlation 0.84 with the raw ranking) more than it changes which neighborhoods come out ahead.
 :::
 
 ## 1. Data and large-data management
@@ -84,7 +86,16 @@ The review file is the problem. Parsing all `r fmt(import_log$review_rows_all / 
 
 The full pass scanned `r fmt(import_log$review_rows_all)` reviews in `r fmt(import_log$review_seconds / 60, 1)` minutes and kept `r fmt(import_log$review_rows_kept)`. Code was first tested on a small, clearly labeled synthetic file (`tests/make_fixture.R`); every number in this report comes from the complete dataset.
 
-LARGE_DATA_NOTES_PLACEHOLDER
+**Problems encountered and how they were solved**
+
+| Problem | What happened | Solution |
+|---|---|---|
+| Download size | The Yelp archive is a ~4 GB `.tar` that expands to ~9 GB of JSON (six files). | Checked free disk space first (`df -h`), extracted outside the repository, and kept only the two files the project needs in `data/raw/`. |
+| Archive landed inside the Git repo | The browser saved the `Yelp JSON` folder inside the project folder, where `git add` could have picked up the 4 GB archive. | Added `Yelp JSON/`, `*.tar`, `*.zip`, `*.pdf`, and `*.json` to `.gitignore` and confirmed with `git status` that nothing large was staged. |
+| No RStudio | RStudio had been uninstalled. | Ran every step from the macOS Terminal with `Rscript`, which is also more reproducible. |
+| Memory and time for the 5 GB review file | Parsing all ~7 million reviews would need several GB of RAM. | Chunked `readLines()` with a regex pre-filter (above). The full pass took about `r fmt(import_log$review_seconds)` seconds on a MacBook Air and kept memory flat. |
+| `git push` failed | Pushing the 20 MB of `.rds` extracts failed with `RPC failed; curl 55 Send failure: Connection reset by peer`. | Increased Git's HTTP buffer (`git config http.postBuffer 524288000`), switched to HTTP/1.1, and pushed again successfully. |
+| Disk space afterwards | ~9 GB of raw JSON no longer needed once the extracts existed. | Deleted the raw JSON and the extracted archive; the report renders from the committed `.rds` files. |
 
 ```{r}
 #| label: import-code
@@ -116,7 +127,12 @@ city_check$mismatches |>
         caption = "Most common disagreements between the label and the boundary")
 ```
 
-MISMATCH_PLACEHOLDER
+The label and the boundary agree for `r fmt(city_check$city_vs_place |> filter(yelp_says_nola, census_says_nola) |> pull(restaurants))` restaurants. The disagreements are informative rather than errors:
+
+* **57 restaurants say "New Orleans" but sit outside the city**, mostly in Jefferson Parish suburbs such as Elmwood (18), Jefferson (13), and Harahan (10). These businesses use a New Orleans mailing address, which is common for unincorporated Jefferson Parish. They are excluded because the question is about New Orleans itself.
+* **4 restaurants inside the city use a neighborhood as their "city"** (Algiers, Bywater, Downtown, Gentilly). They are kept: the coordinates show they are in New Orleans, and a text-only filter would have wrongly dropped them.
+
+The remaining `r fmt(city_check$city_vs_place |> filter(!yelp_says_nola, !census_says_nola) |> pull(restaurants))` Louisiana restaurants are in other cities (Metairie, Kenner, and so on) by both measures.
 
 The final set contains **`r fmt(nrow(nola_rest))` New Orleans restaurants**, with no missing coordinates (`r sum(is.na(nola_rest$latitude))`) and no missing categories (`r sum(is.na(nola_rest$categories))`).
 
@@ -196,7 +212,9 @@ kable(slice_head(overlap_tbl, n = 10),
       caption = "Most common combinations of the selected tags")
 ```
 
-CATEGORY_ARGUMENT_PLACEHOLDER
+**Why these four belong together.** Breakfast & Brunch, Coffee & Tea, Cafes, and Bakeries all answer the same visitor question: *where should I go in the morning?* The co-occurrence heat map supports this. Among the morning-food candidates, the three strongest pairings are Breakfast & Brunch with Coffee & Tea (85 restaurants), Cafes with Coffee & Tea (75), and Breakfast & Brunch with Cafes (62), and Bakeries connects to the group mainly through Coffee & Tea (36) and Breakfast & Brunch (32).
+
+**What was left out and why.** These are not the most common categories (Nightlife, Bars, and Cajun/Creole are larger), which is deliberate. *Sandwiches* co-occurs often with Breakfast & Brunch (82) but is mostly a lunch category that would pull in po-boy shops. *Desserts*, *Juice Bars*, *Bagels*, and *Donuts* fit the theme but are small (25 to 72 restaurants each) and would add more noise than evidence.
 
 **Inclusion rule:** a restaurant is included if it carries **at least one** of the four selected tags. This yields **`r fmt(nrow(selected))` restaurants** with **`r fmt(nrow(cat_reviews))` reviews**; `r pct(mean(selected$n_selected_tags >= 2))` of them carry two or more of the tags, which is itself evidence that the categories describe one kind of place.
 
@@ -205,10 +223,17 @@ CATEGORY_ARGUMENT_PLACEHOLDER
 Five geographic systems were tested. The first comparison uses only the boundary files, so it shows what each system *is* before any restaurant data is added: how many areas it has, how big they are, and whether an ordinary reader would recognize the names.
 
 ```{r}
-#| label: geo-boundaries
-#| code-summary: "Boundary-only comparison (R/geography_preview.R)"
-#| file: R/geography_preview.R
+#| label: geo-boundaries-run
+#| code-summary: "Run the boundary-only comparison"
 #| output: false
+source("R/geography_preview.R")
+```
+
+```{r}
+#| label: geo-boundaries-code
+#| eval: false
+#| code-summary: "Code: R/geography_preview.R"
+#| file: R/geography_preview.R
 ```
 
 ```{r}
@@ -271,7 +296,8 @@ kable(geo_compare, caption = "How each geographic system divides the selected re
 ```{r}
 #| label: fig-geo-systems
 #| fig-cap: "Selected restaurants per area under four geographic systems. Grey areas have none."
-#| fig-height: 9
+#| fig-height: 8
+#| fig-width: 10
 count_map <- function(system) {
   areas <- geo_systems[[system]]
   counts <- assign_area(sel_points, areas) |> st_drop_geometry() |> count(area_id)
@@ -291,7 +317,7 @@ p_geo <- ggplot(maps_df) +
        subtitle = "Zoomed to the urban core; most of eastern New Orleans has few restaurants",
        fill = "Restaurants") +
   theme_report()
-save_plot(p_geo, "03_geographic_systems", height = 9)
+save_plot(p_geo, "03_geographic_systems", width = 10, height = 8)
 p_geo
 ```
 
@@ -353,7 +379,9 @@ eligible_reviewers <- reviewer_activity |> filter(reviews_in_group >= reviewer_t
 kable(threshold_table, caption = "What different activity thresholds keep")
 ```
 
-THRESHOLD_PLACEHOLDER
+The review base is extremely "long-tailed": `r pct(mean(reviewer_activity$reviews_in_group == 1))` of reviewers wrote exactly one review in this group, and a one-review baseline is meaningless (the normalized score would always be zero).
+
+The **threshold of 5 reviews** keeps 3,401 reviewers (3.5% of reviewers) who wrote 19.3% of all reviews, and 485 of the 566 restaurants still have at least five reviews from them. Lowering the threshold to 3 keeps more reviews (36%) but bases each reviewer's baseline on as few as three ratings. Raising it to 10 halves the evidence again (9.3% of reviews), and only 415 restaurants (versus 485) keep five reviews from eligible reviewers. Five is a reasonable middle ground.
 
 ### Normalizing each reviewer's scores
 
@@ -451,13 +479,16 @@ spearman <- cor(ranked$avg_stars_all, ranked$avg_norm, method = "spearman")
 
 ```{r}
 #| label: fig-raw-vs-adjusted
-#| fig-cap: "Each point is a restaurant with at least five reviews from eligible reviewers. Labeled points are the largest rank changes."
-movers <- ranked |> slice_max(abs(rank_change), n = 8, with_ties = FALSE)
+#| fig-cap: "Each point is a restaurant with at least five reviews from eligible reviewers. Red points are the largest rank changes among restaurants with at least 50 reviews."
+# Movers are chosen among restaurants with at least 50 reviews (the pool that
+# can enter the final ranking); below that, rank swings are mostly noise.
+movers <- ranked |> filter(reviews_all >= 50) |>
+  slice_max(abs(rank_change), n = 8, with_ties = FALSE)
 
 p_scatter <- ggplot(ranked, aes(avg_stars_all, avg_norm)) +
   geom_hline(yintercept = 0, color = "grey60") +
   geom_point(aes(size = reviews_all), alpha = 0.45, color = "#3A6EA5") +
-  geom_point(data = movers, aes(size = reviews_all), shape = 21, fill = "#C8553D", color = "black") +
+  geom_point(data = movers, size = 3, shape = 21, fill = "#C8553D", color = "black") +
   geom_text_repel(data = movers, aes(label = business_name), size = 3, max.overlaps = 20,
                   min.segment.length = 0) +
   geom_smooth(method = "lm", se = FALSE, color = "grey30", linewidth = 0.5) +
@@ -480,7 +511,10 @@ movers |>
   kable(caption = "Restaurants whose rank changes most after reviewer normalization")
 ```
 
-MOVERS_PLACEHOLDER
+Restricting attention to restaurants with at least 50 reviews, the biggest rank changes have two different causes:
+
+* **Reviewer behaviour.** Gallier Restaurant & Oyster Bar falls from rank 140 to 338 even with 58 eligible reviews. Its 4.29-star average comes from reviewers who rate generously everywhere, so relative to their own habits it is slightly *below* their norm. Starbucks moves the other way (432 to 231): its reviewers give it low stars, but about as low as they usually rate places in this group.
+* **Small samples.** First Cup Cafe (rank 392 to 27) and Rare Form (301 to 52) rest on only 19 and 11 eligible reviews. Their adjusted scores are plausible but uncertain, which is why the final ranking shrinks adjusted scores toward zero when evidence is thin.
 
 ## 6. The top 10
 
@@ -632,15 +666,28 @@ save_plot(p_area, "07_neighborhood_comparison", height = 7)
 p_area
 ```
 
-AREA_PLACEHOLDER
+**The Lower Garden District is the best place to look.** It combines quantity and quality: 10 standout restaurants (second only to the much larger CBD), the highest standout share of any neighborhood with 20 or more restaurants (36%), and above-average results on *both* the raw and the adjusted measure. Its neighbor, the Garden District, has a similar standout share (38%) but only 13 restaurants; together they form one Magazine Street corridor with 15 standouts. **Bywater** is the runner-up (7 standouts out of 21, top-3 raw average, positive adjusted score).
+
+**Where the obvious answers fall short.** The CBD has the most choices but one of the lowest standout shares among big areas (10%) and a negative adjusted score. The French Quarter has 89 restaurants but only 7 standouts (8%).
+
+**Does adjustment change the answer?** Not for the leaders. Treme-Lafitte has the highest average on both measures, but with only 8 restaurants and 375 reviews its interval is wide, so it is not a reliable pick. Touro drops from 2nd to 15th once reviewer habits are removed, so its high raw average reflects generous reviewers. Tulane-Gravier rises from 14th to 4th. The bootstrap intervals overlap for most neighborhoods, so only large gaps (for example, Lower Garden District versus St. Roch or Irish Channel) should be read as real differences.
 
 ## 8. Conclusions
 
-CONCLUSIONS_PLACEHOLDER
+1. **Best neighborhood: the Lower Garden District**, with Bywater as runner-up. A visitor based there has the most highly rated breakfast, coffee, and bakery options within walking distance.
+2. **Best restaurants:** Angelo Brocato, Piccola Gelateria, Bearcat Cafe, Welty's Deli, and Paladar 511 lead a top 10 that spans 9 neighborhoods.
+3. **Volume is not quality.** The CBD and French Quarter have the most restaurants but below-average typical ratings.
+4. **Reviewer adjustment matters for individual restaurants more than for areas.** It reorders specific places (correlation 0.84 with raw stars) and exposes neighborhoods whose high raw averages come from generous reviewers (Touro), but the leading neighborhoods stay on top.
+5. **Geography choice matters.** Neighborhood Statistical Areas gave recognizable, stable comparisons. ZIP areas were too coarse to separate the French Quarter from neighboring areas, and tracts and block groups left most areas with zero or one restaurant.
 
 ## 9. Limitations
 
-LIMITATIONS_PLACEHOLDER
+* **Snapshot data.** The Yelp Open Dataset reflects reviews up to early 2022. Some restaurants have since closed or changed; `is_open` is reported but reflects the snapshot.
+* **Category tags are self-reported.** Inclusion uses Yelp's tags, so places such as Angelo Brocato and Piccola Gelateria (gelato and pastry) and Parkway Bakery & Tavern (best known for po-boys) qualify through their Bakeries, Cafes, or Coffee & Tea tags even though some readers would not call them breakfast spots.
+* **The reviewer baseline is local.** Each baseline uses only the reviewer's ratings in this category group, not their whole Yelp history (`user.json` was not used), and only 3.5% of reviewers qualify.
+* **Yelp reviewers are not a random sample** of diners; tourists and very satisfied or very dissatisfied customers are over-represented.
+* **Boundaries.** NSA lines split real commercial streets (Magazine Street runs through several NSAs), and wards were rebuilt from voting precincts. Some neighborhood intervals are wide, and many overlap.
+* **"Best" is a modelling choice.** The 50-review minimum, the prior weights, and the equal weighting of raw and adjusted ranks are judgment calls; different reasonable choices would reshuffle places near the cutoff.
 
 ## Reproducing this report
 

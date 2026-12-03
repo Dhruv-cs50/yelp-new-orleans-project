@@ -1,0 +1,11 @@
+Rank,Restaurant,Neighborhood,Tags,Avg stars,Reviews,Adjusted score,Eligible reviews,Open in data
+1,Angelo Brocato,Mid-City,bakeries; coffee & tea,4.67,650,+0.61,284,Yes
+2,Piccola Gelateria,West Riverside,cafes; coffee & tea,4.73,239,+0.51,97,Yes
+3,Bearcat Cafe,Freret,breakfast & brunch; coffee & tea,4.61,913,+0.37,247,Yes
+4,Welty's Deli and Catering,Central Business District,breakfast & brunch,4.67,366,+0.43,95,Yes
+5,Paladar 511,Marigny,breakfast & brunch,4.52,522,+0.45,158,Yes
+6,Parkway Bakery & Tavern,Bayou St. John,bakeries,4.47,2223,+0.34,541,Yes
+7,Breads on Oak Cafe & Bakery,Leonidas,bakeries; cafes,4.61,401,+0.31,136,Yes
+8,Two Chicks Café - CBD,Central Business District,breakfast & brunch,4.59,330,+0.42,35,Yes
+9,Surrey's Café & Juice Bar,Lower Garden District,breakfast & brunch; cafes,4.46,2120,+0.28,403,Yes
+10,Cafe Porche and snowbar,Central City,breakfast & brunch; cafes,4.83,176,+0.62,13,Yes
