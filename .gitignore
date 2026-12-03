@@ -13,3 +13,9 @@ data/raw/
 renv/library/
 renv/staging/
 .DS_Store
+
+# Yelp download archives, wherever they land
+Yelp JSON/
+*.tar
+*.zip
+*.pdf
