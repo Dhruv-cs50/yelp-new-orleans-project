@@ -1,0 +1,15 @@
+# Raw Yelp JSON files are ~9 GB and licensed by Yelp: never commit them
+data/raw/
+*.json
+!data/boundaries/*.json
+
+# R / Quarto scratch
+.Rhistory
+.RData
+.Rproj.user/
+*_cache/
+*_files/
+/.quarto/
+renv/library/
+renv/staging/
+.DS_Store
